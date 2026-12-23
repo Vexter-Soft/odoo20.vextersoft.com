@@ -59,8 +59,10 @@ The deployment provides zero-trust public access via a Cloudflare Tunnel, elimin
 | **Database Layer** | PostgreSQL | `16-alpine` | Relational data persistence & transactional integrity |
 | **Custom Addon 1** | `stratos_crm_rfp` | `20.0.1.1.0` | International RFP tracking, deadline crons, and RFP dashboards |
 | **Custom Addon 2** | `stratos_social` | `20.0.1.2.0` | Stratos Social Marketing for Meta, YouTube, and TikTok posting |
+| **Custom Addon 3** | `vexter_executive_hub` | `20.0.1.0.0` | Multi-company Chairman & Executive Command Center (zero dummy data) |
 | **Ingress & Egress** | Cloudflare Tunnel (`cloudflared`) | Latest | Secure reverse proxy without open inbound firewall ports |
 | **Stack Management** | Portainer (Git Repository Stack) | Latest | Continuous deployment via GitHub pull-and-redeploy (no SSH needed) |
+| **MCP Gateway** | Alamia OdooBridge (`packages/alamia-odoobridge`) | `0.1.2` | Guarded FastMCP gateway (JSON-2 + XML-RPC) wired to `odoo20.vextersoft.com` via `stdio` |
 | **Local Proxy** | Direct host bind | Port `8020` | Local developer inspection and sanity testing |
 
 ---
@@ -91,6 +93,11 @@ In Portainer Git Repository Stacks (especially Portainer CE), relative host bind
    - Python Dependencies: `requests >= 2.31.0`
    - Security: Multi-level security access groups (`User`, `Manager`) defined in `stratos_social_security.xml` and `ir.access.csv`.
    - Channels: Meta Graph API (Facebook/Instagram), Google YouTube v3 Data API, TikTok Content Posting API.
+3. **`vexter_executive_hub`**:
+   - Technical name: `vexter_executive_hub`
+   - Dependencies: `project`, `account`, `crm`, `mail`
+   - Assets: OWL 2 `ExecutiveDashboard` client action (`vexter_executive_hub.dashboard`, path `executive-hub`) showing single-company or consolidated group view across all companies allowed for the user.
+   - Clean-Slate Invariant: Displays strictly live database aggregates in each company's real currency (e.g., `PKR` / `Rs.`), never static sample/USD placeholders.
 
 ---
 
@@ -117,3 +124,15 @@ In Portainer Git Repository Stacks (especially Portainer CE), relative host bind
 2. **Filestore Volume (`odoo20-web-data` / `odoo20-local-web-data`)**:
    - Mount: `/var/lib/odoo`
    - Invariant: Contains Odoo filestore (`/var/lib/odoo/filestore`), attachments, and session stores.
+
+---
+
+## 7. AI Agent Integration (Alamia OdooBridge MCP Gateway)
+
+- **Location**: `packages/alamia-odoobridge/` (copied from `e:\myapps\odoo-mcp` and isolated within this repo; `e:\myapps\odoo-mcp` remains untouched).
+- **Transport**: Wired into Antigravity's global `mcp_config.json` as `odoo20-bridge` over `stdio`, using `PYTHONPATH` pointing strictly to this repo's `src/` and `--env-file E:\myapps\odoo20.vextersoft.com\.env`.
+- **Dual Adapter Strategy (`ODOO_ADAPTER=auto`)**:
+  - **JSON-2 (`/json/2/<model>/<method>`)**: Native Odoo 19+/20.x HTTP API with Bearer API key and `X-Odoo-Database: odoo20`. Probes `res.users/has_access` (falling back to `check_access_rights` on HTTP 404).
+  - **XML-RPC (`/xmlrpc/2/...`)**: Automatic fallback if JSON-2 probe fails or username/password auth is used.
+- **Policy Configuration**: `BRIDGE_EXECUTION_POLICY=controlled_writes`, `BRIDGE_ALLOW_UNLINK=false`, and `ir.module.module` removed from `BRIDGE_DISALLOWED_MODELS` so installed modules (e.g., `project`, `stratos_crm_rfp`, `stratos_social`) can be inspected.
+- **Production Compose Boundary**: Root `docker-compose-prod.yml` is intentionally unchanged for Portainer Git Stack stability.

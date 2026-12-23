@@ -16,3 +16,8 @@ Instead, you must strictly follow this read order:
 - The documentation in .ai/ is strictly maintained by the **Knowledge Manager** agent. 
 - If you (the Developer agent) modify the architecture, database models, workflows, or APIs, you must either update the docs yourself, or delegate to the Knowledge Manager.
 - Never summarize source code in documentation. Document *intent, invariants, tradeoffs, and failure modes*.
+
+## 3. Company & Brand Isolation Rule (Strict)
+- `odoo20.vextersoft.com` is strictly for **Shoaib Khan's group companies**: **Vexter Soft**, **IZOC**, **Silver Ant Marketing**, **Next Grade Systems**, and related group entities.
+- **NEVER** log, sync, seed, or reference Ali's personal/independent brand projects (`Alamia`, `Alamia Soft`, `Alamia AI`, `360Workflows`, etc.) in Odoo records, projects, tasks, milestones, or executive reports on this instance.
+- Always scope projects, tasks, finances, and records under the exact relevant `res.company`.

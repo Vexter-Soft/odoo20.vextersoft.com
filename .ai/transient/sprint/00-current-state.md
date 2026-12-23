@@ -33,6 +33,16 @@
 - Target: `docker-compose-prod.yml` updated with Dockerfile build context.
 - Ingress: Cloudflare Tunnel via `vextersoft-tunnel-egress` network.
 
+### MCP Integration Status (Odoo 20 MCP Bridge)
+- **Package**: `packages/alamia-odoobridge/` (`v0.1.2`) with Odoo 20 `has_access` JSON-2 compatibility + 404 fallback, `X-Odoo-Database` probe header, and CLI `--env-file` support.
+- **Wiring**: Connected live in Antigravity as `odoo20-bridge` (`stdio` transport, `ODOO_URL=https://odoo20.vextersoft.com`, `ODOO_DB=odoo20`, `auth_mechanism=bearer_api_key`, `BRIDGE_EXECUTION_POLICY=controlled_writes`, `BRIDGE_ALLOW_UNLINK=false`).
+- **Live Company & Data State**: Company ID `1` renamed to **Vexter Soft** (`PKR`). **Zero dummy accounting rows** (`account.move` count = `0`); `$` figures visible on Odoo's built-in `spreadsheet_dashboard` are Odoo's static empty-state Sample Data overlay.
+- **Brand Isolation**: Only Shoaib's group companies (`Vexter Soft`, `IZOC`, `Silver Ant Marketing`, `Next Grade Systems`, etc.) may be logged here. Personal/independent brands (`Alamia`, `Alamia Soft`, `Alamia AI`, `360Workflows`, etc.) are strictly excluded.
+
+### Executive System Rollout
+- **Phase 1 (Live)**: Shoaib Khan (`Chairman`, ID `5`), Ali Raza (`Software Development Manager`, ID `7`), 2 active Vexter Soft projects (`Odoo 20 Internal ERP & Addons`, `ZelixVet IDEXX Integration`), milestones, tasks, and executive updates live. Core operational apps queued/installed (`hr`, `hr_expense`, `hr_timesheet`, `sale_management`, `purchase`, and spreadsheet dashboards).
+- **Phase 2 (Built locally, ready to deploy)**: `addons/vexter_executive_hub_20.0.1.0.0/vexter_executive_hub` providing the multi-company **Executive Command Center** with real-time zero-dummy KPIs, company filter pills, live project updates feed, and 1-click `+ Assign Task` delegation.
+
 ---
 
 ## Completed Tasks
@@ -40,13 +50,14 @@
 2. Created local development Docker stack `docker-compose.yml` with port `8020:8069`.
 3. Updated `docker-compose-prod.yml` to build custom addons via `Dockerfile`.
 4. Executed Odoo 20 automated test suite for `stratos_crm_rfp` and `stratos_social` (46 tests passed).
-5. Validated HTTP reachability on `http://localhost:8020`.
-6. Synchronized AI Knowledge Base (`architecture`, `repository`, `sprint current-state`).
+5. Integrated `packages/alamia-odoobridge` for Odoo 20 and connected live via JSON-2 Bearer API.
+6. Set up **Vexter Soft** projects, milestones, tasks, executive updates, and **Ali Raza** + **Shoaib Khan** (`Chairman`) profiles.
+7. Built and verified `vexter_executive_hub` (`v20.0.1.0.0`) custom Executive Command Center addon.
+8. Documented strict group-company vs. personal-brand isolation rules.
 
 ---
 
 ## Next Steps
-- Trigger **Pull and redeploy** in the Portainer web UI for the `odoo20` stack.
-- In Odoo at `https://odoo20.vextersoft.com`, navigate to **Apps** -> **Update Apps List** and activate:
-  - `stratos_crm_rfp` (CRM International RFP)
-  - `stratos_social` (Stratos Social Marketing)
+- Push verified commits (`packages/alamia-odoobridge`, `vexter_executive_hub`, `Dockerfile`, `.ai/`) to GitHub and click **Pull and redeploy** in Portainer.
+- Install **Executive Command Center** (`vexter_executive_hub`) in Odoo Apps and set it as Shoaib Khan's default **Home Action**.
+- Phase 3: Add sister companies (`IZOC`, `Silver Ant Marketing`, `Next Grade Systems`), onboard Rabia Aqeel and department leads, and configure SMTP + automated backups.

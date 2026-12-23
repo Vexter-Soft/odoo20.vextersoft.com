@@ -38,6 +38,7 @@ services:
       - odoo20-local-web-data:/var/lib/odoo
       - ./addons/stratos_crm_rfp_20.0.1.1.0/stratos_crm_rfp:/mnt/extra-addons/stratos_crm_rfp
       - ./addons/stratos_social_20.0.1.2.0/stratos_social:/mnt/extra-addons/stratos_social
+      - ./addons/vexter_executive_hub_20.0.1.0.0/vexter_executive_hub:/mnt/extra-addons/vexter_executive_hub
     networks:
       - odoo20-local-net
 

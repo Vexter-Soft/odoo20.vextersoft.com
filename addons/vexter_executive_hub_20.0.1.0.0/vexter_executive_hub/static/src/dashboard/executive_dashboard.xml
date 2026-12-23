@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="vexter_executive_hub.ExecutiveDashboard">
+        <div class="o_action o_exec_hub h-100 overflow-auto bg-view">
+            <div class="container-fluid py-3 px-3 px-lg-4">
+                <!-- Header -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3 pb-2 border-bottom">
+                    <div class="me-auto">
+                        <h2 class="mb-0 fw-bold">Executive Command Center</h2>
+                        <div t-if="this.state.data" class="text-muted small">
+                            Welcome, <strong t-out="this.state.data.user_name"/>
+                            <span t-if="this.state.data.user_title"> · <t t-out="this.state.data.user_title"/></span>
+                            · <t t-out="this.state.data.today_label"/>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" t-on-click="() => this.load()" title="Refresh">
+                        <i class="oi" data-icon="refresh"/> Refresh
+                    </button>
+                    <button class="btn btn-primary" t-on-click="() => this.openAssignModal()">
+                        <i class="oi" data-icon="add"/> Assign Task
+                    </button>
+                </div>
+
+                <div t-if="this.state.loading and !this.state.data" class="p-4 text-muted">
+                    Loading live company metrics...
+                </div>
+
+                <t t-if="this.state.data">
+                    <!-- Company Scope Switcher -->
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="small text-muted text-uppercase fw-bold me-1">Scope:</span>
+                        <button type="button"
+                                class="btn btn-sm rounded-pill"
+                                t-att-class="this.state.data.is_all_companies ? 'btn-dark' : 'btn-outline-secondary'"
+                                t-on-click="() => this.selectAllCompanies()">
+                            All Companies (<t t-out="this.state.data.companies.length"/>)
+                        </button>
+                        <button t-foreach="this.state.data.companies" t-as="comp" t-key="comp.id"
+                                type="button"
+                                class="btn btn-sm rounded-pill"
+                                t-att-class="(!this.state.data.is_all_companies and comp.selected) ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-on-click="() => this.selectCompany(comp.id)">
+                            <t t-out="comp.name"/>
+                        </button>
+                    </div>
+
+                    <!-- KPI Tiles -->
+                    <div class="o_exec_kpis mb-4">
+                        <button t-foreach="this.state.data.kpis" t-as="kpi" t-key="kpi.key" type="button"
+                                class="o_exec_kpi btn text-start border rounded-3 p-3 bg-view"
+                                t-att-class="'o_exec_kpi_' + kpi.tone"
+                                t-on-click="() => this.openKpi(kpi)">
+                            <div class="d-flex align-items-center gap-2 text-muted small text-uppercase fw-bold">
+                                <i class="oi" t-att-data-icon="kpi.icon"/>
+                                <span t-out="kpi.label"/>
+                            </div>
+                            <div class="o_exec_kpi_value fw-bold mt-1" t-out="kpi.value"/>
+                            <div class="small text-muted" t-out="kpi.hint"/>
+                        </button>
+                    </div>
+
+                    <!-- Main Grid -->
+                    <div class="row g-4">
+                        <!-- Left Column: Company Snapshot + Project Portfolio -->
+                        <div class="col-xl-8 d-flex flex-column gap-4">
+                            <!-- Per-Company Overview (scales cleanly as group companies are added) -->
+                            <div class="border rounded-3 bg-view">
+                                <div class="px-3 py-2 border-bottom fw-bold d-flex justify-content-between align-items-center">
+                                    <span>Companies Overview</span>
+                                    <span class="small text-muted fw-normal">Live figures in company currency (no sample data)</span>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr class="small text-muted">
+                                                <th>Company</th>
+                                                <th class="text-center">Projects</th>
+                                                <th class="text-center">Open Tasks</th>
+                                                <th t-if="this.state.data.has_hr_installed" class="text-center">Team</th>
+                                                <th class="text-end">Invoiced YTD</th>
+                                                <th class="text-end">Receivable</th>
+                                                <th class="text-end">Payable</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="this.state.data.companies" t-as="comp" t-key="comp.id"
+                                                style="cursor: pointer"
+                                                t-att-class="comp.selected and !this.state.data.is_all_companies ? 'table-active' : ''"
+                                                t-on-click="() => this.selectCompany(comp.id)">
+                                                <td>
+                                                    <div class="fw-bold" t-out="comp.name"/>
+                                                    <div class="small text-muted" t-out="comp.currency"/>
+                                                </td>
+                                                <td class="text-center" t-out="comp.project_count"/>
+                                                <td class="text-center">
+                                                    <span t-out="comp.open_tasks"/>
+                                                    <span t-if="comp.overdue_tasks" class="badge text-bg-danger ms-1"
+                                                          t-out="comp.overdue_tasks + ' late'"/>
+                                                </td>
+                                                <td t-if="this.state.data.has_hr_installed" class="text-center" t-out="comp.employee_count"/>
+                                                <td class="text-end text-nowrap" t-out="comp.invoiced_ytd_fmt"/>
+                                                <td class="text-end text-nowrap" t-out="comp.receivable_fmt"/>
+                                                <td class="text-end text-nowrap" t-out="comp.payable_fmt"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Active Projects Portfolio -->
+                            <div class="border rounded-3 bg-view">
+                                <div class="px-3 py-2 border-bottom fw-bold d-flex justify-content-between align-items-center">
+                                    <span>Active Projects Portfolio</span>
+                                    <span class="small text-muted fw-normal">Click any project to open its Kanban board</span>
+                                </div>
+                                <div t-if="!this.state.data.projects.length" class="p-3 text-muted">
+                                    No active projects in this company scope yet.
+                                </div>
+                                <div t-else="" class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr class="small text-muted">
+                                                <th>Project</th>
+                                                <th>Status</th>
+                                                <th style="min-width: 120px;">Progress</th>
+                                                <th>Next Milestone</th>
+                                                <th>Tasks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="this.state.data.projects" t-as="proj" t-key="proj.id"
+                                                style="cursor: pointer"
+                                                t-on-click="() => this.openProjectTasks(proj.id, proj.name)">
+                                                <td>
+                                                    <div class="fw-bold" t-out="proj.name"/>
+                                                    <div class="small text-muted">
+                                                        <t t-out="proj.company_name"/> · Lead: <t t-out="proj.manager"/>
+                                                    </div>
+                                                    <div t-if="proj.latest_update_excerpt" class="small text-muted mt-1 o_exec_excerpt">
+                                                        <t t-out="proj.latest_update_excerpt"/>
+                                                    </div>
+                                                </td>
+                                                <td class="text-nowrap">
+                                                    <span class="badge" t-att-class="this.badgeClass(proj.status_tone)"
+                                                          t-out="proj.status_label"/>
+                                                </td>
+                                                <td>
+                                                    <div class="progress" style="height: 8px;">
+                                                        <div class="progress-bar" t-att-class="this.progressClass(proj.progress)"
+                                                             t-attf-style="width: #{proj.progress}%"/>
+                                                    </div>
+                                                    <div class="small text-muted mt-1">
+                                                        <t t-out="proj.progress"/>% · <t t-out="proj.milestone_count_reached"/>/<t t-out="proj.milestone_count"/> milestones
+                                                    </div>
+                                                </td>
+                                                <td class="small">
+                                                    <t t-if="proj.next_milestone_name">
+                                                        <div class="fw-semibold" t-out="proj.next_milestone_name"/>
+                                                        <div t-if="proj.next_milestone_deadline" class="text-muted">
+                                                            Due <t t-out="proj.next_milestone_deadline"/>
+                                                        </div>
+                                                    </t>
+                                                    <span t-else="" class="text-muted">—</span>
+                                                </td>
+                                                <td class="small text-nowrap">
+                                                    <span class="fw-bold" t-out="proj.closed_task_count"/>/<t t-out="proj.task_count"/> done
+                                                    <div t-if="proj.overdue_count" class="text-danger fw-semibold">
+                                                        <t t-out="proj.overdue_count"/> overdue
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Finance + Chairman Requests + Executive Updates Feed -->
+                        <div class="col-xl-4 d-flex flex-column gap-4">
+                            <!-- Real-Time Finance Card -->
+                            <div class="border rounded-3 bg-view">
+                                <div class="px-3 py-2 border-bottom fw-bold d-flex justify-content-between align-items-center">
+                                    <span>Finance Snapshot</span>
+                                    <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openInvoices()">Open</button>
+                                </div>
+                                <div class="p-3">
+                                    <div t-if="!this.state.data.finance_summary.has_data" class="alert alert-light border small mb-3 py-2">
+                                        <strong>Clean slate:</strong> No posted invoices, bills, or expenses recorded yet. All figures below reflect live database entries (0).
+                                    </div>
+                                    <div class="row g-2 small">
+                                        <div class="col-6">
+                                            <div class="text-muted">Invoiced YTD</div>
+                                            <div class="fw-bold fs-6" t-out="this.state.data.finance_summary.invoiced_ytd_fmt"/>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-muted">Receivables</div>
+                                            <div class="fw-bold fs-6" t-out="this.state.data.finance_summary.receivable_fmt"/>
+                                        </div>
+                                        <div class="col-6 mt-2">
+                                            <div class="text-muted">Payables</div>
+                                            <div class="fw-bold fs-6" t-out="this.state.data.finance_summary.payable_fmt"/>
+                                        </div>
+                                        <div class="col-6 mt-2">
+                                            <div class="text-muted">Expenses YTD</div>
+                                            <div class="fw-bold fs-6" t-out="this.state.data.finance_summary.expenses_ytd_fmt"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chairman Requests / Delegated Tasks -->
+                            <div class="border rounded-3 bg-view">
+                                <div class="px-3 py-2 border-bottom fw-bold d-flex justify-content-between align-items-center">
+                                    <span>Chairman / Delegated Tasks</span>
+                                    <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openAssignModal()">+ New</button>
+                                </div>
+                                <div t-if="!this.state.data.chairman_tasks.length" class="p-3 text-muted small">
+                                    No open delegated tasks. Click <b>Assign Task</b> to request an action or update from the team.
+                                </div>
+                                <ul t-else="" class="list-unstyled mb-0">
+                                    <li t-foreach="this.state.data.chairman_tasks" t-as="task" t-key="task.id"
+                                        class="px-3 py-2 border-bottom o_exec_item" style="cursor: pointer"
+                                        t-on-click="() => this.openTask(task.id)">
+                                        <div class="d-flex justify-content-between gap-2">
+                                            <span class="fw-semibold small" t-out="task.name"/>
+                                            <span class="badge text-bg-light border small text-nowrap" t-out="task.stage"/>
+                                        </div>
+                                        <div class="small text-muted">
+                                            <t t-out="task.project_name"/> · <t t-out="task.assignees"/>
+                                            <span t-if="task.deadline" t-att-class="task.is_overdue ? 'text-danger fw-semibold' : ''">
+                                                · Due <t t-out="task.deadline"/>
+                                            </span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Recent Executive Updates Feed -->
+                            <div class="border rounded-3 bg-view">
+                                <div class="px-3 py-2 border-bottom fw-bold">Latest Executive Updates</div>
+                                <div t-if="!this.state.data.recent_updates.length" class="p-3 text-muted small">
+                                    No project status updates posted yet.
+                                </div>
+                                <ul t-else="" class="list-unstyled mb-0">
+                                    <li t-foreach="this.state.data.recent_updates" t-as="upd" t-key="upd.id"
+                                        class="px-3 py-2 border-bottom o_exec_item" style="cursor: pointer"
+                                        t-on-click="() => this.openUpdate(upd.id)">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <span class="fw-semibold small" t-out="upd.name"/>
+                                            <span class="badge" t-att-class="this.badgeClass(upd.status_tone)"
+                                                  t-out="upd.status_label"/>
+                                        </div>
+                                        <div class="small text-muted">
+                                            <t t-out="upd.project_name"/> (<t t-out="upd.progress"/>%) · <t t-out="upd.date"/>
+                                        </div>
+                                        <div t-if="upd.excerpt" class="small text-muted mt-1" t-out="upd.excerpt"/>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- 1-Click Assign Task Modal -->
+                <div t-if="this.state.showAssignModal" class="o_exec_modal_backdrop">
+                    <div class="o_exec_modal border rounded-3 shadow-lg bg-view">
+                        <div class="px-4 py-3 border-bottom d-flex align-items-center justify-content-between">
+                            <h5 class="mb-0 fw-bold">Assign Task / Request Update</h5>
+                            <button type="button" class="btn-close" t-on-click="() => this.closeAssignModal()"/>
+                        </div>
+                        <div t-if="!this.state.data.assignable_projects.length" class="p-4">
+                            <p class="text-muted mb-3">
+                                No projects exist yet in this database. Create a project first, then return here to assign tasks directly.
+                            </p>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary"
+                                        t-on-click="() => this.closeAssignModal()">Close</button>
+                                <button type="button" class="btn btn-primary"
+                                        t-on-click="() => this.openProjects()">Go to Projects</button>
+                            </div>
+                        </div>
+                        <form t-else="" t-on-submit="(ev) => this.submitTask(ev)" class="p-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-bold">Project</label>
+                                <select class="form-select" required="required"
+                                        t-att-value="this.state.form.project_id"
+                                        t-on-change="(ev) => this.onProjectChange(ev)">
+                                    <option t-foreach="this.state.data.assignable_projects" t-as="p" t-key="p.id"
+                                            t-att-value="String(p.id)"
+                                            t-att-selected="this.state.form.project_id === String(p.id)">
+                                        <t t-out="p.company_name"/> — <t t-out="p.name"/>
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label small fw-bold">What do you need done?</label>
+                                <input type="text" class="form-control" required="required"
+                                       placeholder="e.g., Share updated timeline for T014 sandbox test"
+                                       t-att-value="this.state.form.name"
+                                       t-on-input="(ev) => this.updateField('name', ev.target.value)"/>
+                            </div>
+                            <div>
+                                <label class="form-label small fw-bold">Details / Notes (optional)</label>
+                                <textarea class="form-control" rows="3"
+                                          placeholder="Any context or expected deliverable..."
+                                          t-att-value="this.state.form.description"
+                                          t-on-input="(ev) => this.updateField('description', ev.target.value)"/>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-bold">Assign To</label>
+                                    <select class="form-select"
+                                            t-att-value="this.state.form.user_id"
+                                            t-on-change="(ev) => this.updateField('user_id', ev.target.value)">
+                                        <option value="" t-att-selected="!this.state.form.user_id">Project Lead (default)</option>
+                                        <option t-foreach="this.state.data.assignable_users" t-as="u" t-key="u.id"
+                                                t-att-value="String(u.id)"
+                                                t-att-selected="this.state.form.user_id === String(u.id)">
+                                            <t t-out="u.name"/><t t-if="u.function"> (<t t-out="u.function"/>)</t>
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold">Priority</label>
+                                    <select class="form-select"
+                                            t-att-value="this.state.form.priority"
+                                            t-on-change="(ev) => this.updateField('priority', ev.target.value)">
+                                        <option value="1" t-att-selected="this.state.form.priority === '1'">Medium</option>
+                                        <option value="2" t-att-selected="this.state.form.priority === '2'">High</option>
+                                        <option value="3" t-att-selected="this.state.form.priority === '3'">Urgent</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">Due Date (optional)</label>
+                                    <input type="date" class="form-control"
+                                           t-att-value="this.state.form.date_deadline"
+                                           t-on-change="(ev) => this.updateField('date_deadline', ev.target.value)"/>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                                <button type="button" class="btn btn-secondary"
+                                        t-on-click="() => this.closeAssignModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary" t-att-disabled="this.state.submitting">
+                                    <t t-if="this.state.submitting">Creating...</t>
+                                    <t t-else="">Assign Task</t>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

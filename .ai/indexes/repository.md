@@ -15,10 +15,19 @@
   - Used for local pre-deployment validation, addon unit testing, and UI sanity verification.
 
 - **`.env.example`**:
-  - Template environment file defining required secrets (`ODOO20_DB_PASSWORD`) and port overrides.
+  - Template environment file defining required secrets (`ODOO20_DB_PASSWORD`), port overrides, and Alamia OdooBridge connection settings (`ODOO_URL`, `ODOO_DB`, `ODOO_USERNAME`, `ODOO_PASSWORD`, `ODOO_ADAPTER`, `BRIDGE_*`).
 
 - **`.gitignore`**:
   - Excludes active `.env` secret files, Python caches, dumps, and OS logs.
+
+- **`packages/alamia-odoobridge/`**:
+  - Copied and adapted **Alamia OdooBridge** (`v0.1.2`) MCP gateway providing 10 guarded ERP tools (`odoo_status`, `odoo_list_models`, `odoo_get_model_fields`, `odoo_search_read`, `odoo_read_records`, `odoo_create_record`, `odoo_write_record`, `odoo_unlink_record`, `odoo_execute_method`, `odoo_list_modules`).
+  - Dual Odoo adapters (`json2.py` updated for Odoo 20 `has_access` with 404 fallback to `check_access_rights`, plus `xmlrpc.py`) with `AUTO` capability probing and `X-Odoo-Database` header support.
+  - CLI (`cli.py`) supports `--transport stdio|sse|streamable-http` and `--env-file`.
+  - Wired into Antigravity as `odoo20-bridge` (`stdio` transport) targeting `https://odoo20.vextersoft.com` (`ODOO_DB=odoo20`).
+
+- **`scripts/odoo_query.py`**:
+  - Lightweight standalone XML-RPC CLI fallback (`version`, `modules`, `update-list`).
 
 - **`addons/`**:
   - **`stratos_crm_rfp_20.0.1.1.0/stratos_crm_rfp/`**:
@@ -34,6 +43,11 @@
     - `views/`: Social account, post, settings, and menu views.
     - `security/`: `stratos_social_security.xml`, `ir.access.csv`.
     - `tests/`: `test_social_post.py`, `test_tiktok.py`, `test_youtube.py`.
+  - **`vexter_executive_hub_20.0.1.0.0/vexter_executive_hub/`**:
+    - `models/executive_hub.py`: AbstractModel `vexter.executive.hub` computing live multi-company KPIs, project portfolio, updates feed, real-currency finance summary (zero sample/dummy data), and 1-click Chairman task delegation (`create_chairman_task`).
+    - `static/src/dashboard/`: OWL 2 `ExecutiveDashboard` component, XML template, and SCSS styling.
+    - `views/executive_hub_views.xml`: Top-level `Executive Hub` menu and `vexter_executive_hub.dashboard` client action.
+    - `tests/test_executive_hub.py`: Clean-slate finance, multi-company filtering, portfolio/update excerpts, and Chairman task delegation tests.
 
 - **`.agents/`**:
   - `AGENTS.md`: Foundational AI instructions, defining the AI bootstrap read sequence and documentation ownership rules.

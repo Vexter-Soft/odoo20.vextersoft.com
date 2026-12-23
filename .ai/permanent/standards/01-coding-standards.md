@@ -44,7 +44,19 @@
 ---
 
 ## 6. Remote Inspection & Automation Standards
-1. **XML-RPC as Primary Interface**:
-   - Remote queries, status checks, and module state inspection on `odoo20.vextersoft.com` are executed via native XML-RPC (`/xmlrpc/2/common` and `/xmlrpc/2/object`) using `scripts/odoo_query.py`.
-2. **Project Boundaries**:
-   - Do not couple or link tools from `e:\myapps\odoo-mcp` (which targets Odoo 19). This repository is strictly dedicated to Odoo 20.
+1. **Alamia OdooBridge as Canonical MCP Gateway**:
+   - AI agent operations (model/module inspection, reading, creating, and updating records such as `project.project` and `project.task`) on `odoo20.vextersoft.com` use the repository-local **Alamia OdooBridge** (`packages/alamia-odoobridge`) wired over `stdio` as `odoo20-bridge`.
+   - `ODOO_ADAPTER=auto` prefers Odoo 20's native External JSON-2 API (with Bearer API key) and falls back cleanly to XML-RPC.
+   - `scripts/odoo_query.py` remains available as a lightweight XML-RPC CLI fallback (`version`, `modules`, `update-list`).
+2. **Project Boundaries & Secret Handling**:
+   - Keep this repository's copy of `packages/alamia-odoobridge` decoupled from `e:\myapps\odoo-mcp` (which targets Odoo 19). Do not run `pip install -e` globally against this copy; invoke it with `PYTHONPATH` pointing to this repo's `src/`.
+   - Store `ODOO_USERNAME` and `ODOO_PASSWORD` (API key) exclusively in the gitignored `.env` file, never in `mcp_config.json` or committed files.
+
+---
+
+## 7. Company & Brand Isolation Policy (Mandatory)
+1. **Authorized Group Entities Only**:
+   - `odoo20.vextersoft.com` hosts internal operations solely for **Shoaib Khan's group companies**: **Vexter Soft**, **IZOC**, **Silver Ant Marketing**, **Next Grade Systems**, and future approved group subsidiaries.
+2. **Strict Exclusion of Personal Brands**:
+   - Projects, tasks, billing, or wording belonging to Ali's personal/independent brands (`Alamia`, `Alamia Soft`, `Alamia AI`, `360Workflows`, etc.) must **never** be logged, synced, or written into `odoo20.vextersoft.com`.
+   - Always refer to the MCP bridge in executive-facing Odoo records neutrally as the **Odoo 20 MCP Integration Bridge**.
